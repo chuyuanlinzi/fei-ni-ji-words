@@ -1,0 +1,15 @@
+---
+import GuideLayout from "../../layouts/GuideLayout.astro";
+import { getAllPages, getHomePage } from "../../data/pages";
+
+const allPages = getAllPages();
+const page = getHomePage("zh-CN");
+
+if (!page) {
+  throw new Error("Missing Chinese home page.");
+}
+---
+
+<GuideLayout page={page} allPages={allPages}>
+  <Fragment set:html={page.bodyHtml} />
+</GuideLayout>

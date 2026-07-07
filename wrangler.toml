@@ -1,0 +1,6 @@
+name = "phoenician-alphabet-site"
+compatibility_date = "2026-06-29"
+pages_build_output_dir = "./dist"
+
+[vars]
+PUBLIC_SITE_ORIGIN = "https://example.com"

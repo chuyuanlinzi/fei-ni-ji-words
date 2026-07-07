@@ -1,0 +1,28 @@
+---
+import GuideLayout from "../../layouts/GuideLayout.astro";
+import LetterLayout from "../../layouts/LetterLayout.astro";
+import { getAllPages, getPage, type SitePage } from "../../data/pages";
+
+export async function getStaticPaths() {
+  return getAllPages()
+    .filter((page) => page.locale === "zh-CN" && page.pageType !== "home")
+    .map((page) => ({
+      params: { slug: page.slug },
+      props: { page },
+    }));
+}
+
+const allPages = getAllPages();
+const { page } = Astro.props as { page: SitePage };
+const currentPage = getPage("zh-CN", page.slug);
+
+if (!currentPage) {
+  throw new Error(`Missing Chinese page for slug: ${page.slug}`);
+}
+
+const Layout = currentPage.pageType === "letter" ? LetterLayout : GuideLayout;
+---
+
+<Layout page={currentPage} allPages={allPages}>
+  <Fragment set:html={currentPage.bodyHtml} />
+</Layout>

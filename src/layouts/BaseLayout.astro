@@ -1,0 +1,178 @@
+---
+import { getSiteOrigin } from "../data/pages";
+
+export interface Props {
+  title: string;
+  description: string;
+  lang?: string;
+  currentPath?: string;
+  canonical?: string;
+  alternates?: { lang: string; href: string }[];
+  navItems?: { href: string; label: string }[];
+  pageType?: string;
+  heading?: string;
+  section?: string;
+  faqItems?: { question: string; answer: string }[];
+  englishHref?: string;
+  chineseHref?: string;
+}
+
+const {
+  title,
+  description,
+  lang = "en",
+  currentPath = "/",
+  canonical,
+  alternates = [],
+  navItems = [],
+  pageType = "overview",
+  heading = title,
+  section = "",
+  faqItems = [],
+  englishHref = "/",
+  chineseHref = "/zh-cn/",
+} = Astro.props;
+const isChinese = lang === "zh-CN";
+const siteOrigin = getSiteOrigin();
+const googleSiteVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
+const cloudflareWebAnalyticsToken = import.meta.env.PUBLIC_CF_WEB_ANALYTICS_TOKEN;
+const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
+const socialImage = `${siteOrigin}/social-cover.png`;
+const breadcrumbItems =
+  currentPath === "/"
+    ? []
+    : [
+        {
+          name: isChinese ? "首页" : "Home",
+          item: `${siteOrigin}${isChinese ? "/zh-cn/" : "/"}`,
+        },
+        ...(section
+          ? [
+              {
+                name: section,
+                item: canonical ?? `${siteOrigin}${currentPath}`,
+              },
+            ]
+          : []),
+        {
+          name: heading,
+          item: canonical ?? `${siteOrigin}${currentPath}`,
+        },
+      ];
+const structuredData = [
+  ...(pageType === "home"
+    ? [
+        {
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: isChinese ? "腓尼基字母" : "Phoenician Alphabet",
+          url: siteOrigin,
+          inLanguage: lang,
+          description,
+        },
+      ]
+    : []),
+  ...(breadcrumbItems.length > 0
+    ? [
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: breadcrumbItems.map((item, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: item.name,
+            item: item.item,
+          })),
+        },
+      ]
+    : []),
+  ...(pageType === "faq" && faqItems.length > 0
+    ? [
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqItems.map((item) => ({
+            "@type": "Question",
+            name: item.question,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: item.answer,
+            },
+          })),
+        },
+      ]
+    : []),
+];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={pageType === "home" ? "website" : "article"} />
+    <meta property="og:url" content={canonical ?? `${siteOrigin}${currentPath}`} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:locale" content={lang} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+    {googleSiteVerification && (
+      <meta name="google-site-verification" content={googleSiteVerification} />
+    )}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {
+      alternates.map((alternate) => (
+        <link rel="alternate" hreflang={alternate.lang} href={alternate.href} />
+      ))
+    }
+    {
+      structuredData.map((entry) => (
+        <script type="application/ld+json" set:html={JSON.stringify(entry)} />
+      ))
+    }
+    {
+      gaMeasurementId && (
+        <>
+          <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}></script>
+          <script
+            is:inline
+            define:vars={{ gaMeasurementId }}
+          >{`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', gaMeasurementId);`}</script>
+        </>
+      )
+    }
+  </head>
+  <body>
+    <header>
+      <nav aria-label={isChinese ? "主导航" : "Primary navigation"}>
+        <a href={isChinese ? "/zh-cn/" : "/"}>{isChinese ? "首页" : "Home"}</a>
+        {navItems.map((item) => (
+          <a href={item.href}>{item.label}</a>
+        ))}
+      </nav>
+      <nav aria-label={isChinese ? "语言切换" : "Language switcher"}>
+        <a href={englishHref}>English</a>
+        <a href={chineseHref}>中文</a>
+      </nav>
+    </header>
+    <slot />
+    {
+      cloudflareWebAnalyticsToken && (
+        <script
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: cloudflareWebAnalyticsToken })}
+        ></script>
+      )
+    }
+  </body>
+</html>

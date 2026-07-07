@@ -1,0 +1,43 @@
+---
+import GuideLayout from "./GuideLayout.astro";
+import type { SitePage } from "../data/pages";
+
+interface Props {
+  page: SitePage;
+  allPages: SitePage[];
+}
+
+const { page, allPages } = Astro.props;
+---
+
+<GuideLayout page={page} allPages={allPages}>
+  {
+    page.letterDetails && (
+      <section aria-label={page.locale === "en" ? "Letter details" : "字母信息"}>
+        <h2>{page.locale === "en" ? "Letter profile" : "字母档案"}</h2>
+        <ul>
+          <li>
+            <strong>{page.locale === "en" ? "Name" : "名称"}:</strong> {page.letterDetails.name}
+          </li>
+          <li>
+            <strong>{page.locale === "en" ? "Transliteration" : "转写"}:</strong>{" "}
+            {page.letterDetails.transliteration}
+          </li>
+          <li>
+            <strong>{page.locale === "en" ? "Sound / function" : "音值 / 功能"}:</strong>{" "}
+            {page.letterDetails.sound}
+          </li>
+          <li>
+            <strong>{page.locale === "en" ? "Later relationships" : "后世关系"}:</strong>{" "}
+            {page.letterDetails.descendants.join(", ")}
+          </li>
+          <li>
+            <strong>{page.locale === "en" ? "Historical significance" : "历史意义"}:</strong>{" "}
+            {page.letterDetails.significance}
+          </li>
+        </ul>
+      </section>
+    )
+  }
+  <slot />
+</GuideLayout>

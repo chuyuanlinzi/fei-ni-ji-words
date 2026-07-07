@@ -1,0 +1,63 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import { primaryNav } from "../data/site";
+import { publicPath, translatedPath } from "../lib/routing";
+import { resolveRelatedEntries } from "../lib/content";
+import type { SitePage } from "../data/pages";
+
+interface Props {
+  page: SitePage;
+  allPages: SitePage[];
+}
+
+const { page, allPages } = Astro.props;
+const canonical = new URL(publicPath(page), Astro.site).toString();
+const translated = translatedPath(page, allPages);
+const alternates = [
+  { lang: page.locale, href: canonical },
+  ...(translated
+    ? [{ lang: page.locale === "en" ? "zh-CN" : "en", href: new URL(translated, Astro.site).toString() }]
+    : []),
+];
+const relatedEntries = resolveRelatedEntries(page);
+const navItems = primaryNav[page.locale];
+const translatedHref = translated ?? (page.locale === "en" ? "/zh-cn/" : "/");
+const englishHref = page.locale === "en" ? publicPath(page) : translatedHref;
+const chineseHref = page.locale === "zh-CN" ? publicPath(page) : translatedHref;
+---
+
+<BaseLayout
+  title={page.title}
+  description={page.description}
+  lang={page.locale}
+  currentPath={publicPath(page)}
+  canonical={canonical}
+  alternates={alternates}
+  navItems={navItems}
+  pageType={page.pageType}
+  heading={page.h1}
+  section={page.section}
+  faqItems={page.faqItems ?? []}
+  englishHref={englishHref}
+  chineseHref={chineseHref}
+>
+  <main>
+    <p>{page.section}</p>
+    <h1>{page.h1}</h1>
+    <slot />
+    {
+      relatedEntries.length > 0 && (
+        <section>
+          <h2>{page.locale === "en" ? "Related pages" : "相关页面"}</h2>
+          <ul>
+            {relatedEntries.map((related) => (
+              <li>
+                <a href={related.href}>{related.title}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </main>
+</BaseLayout>
